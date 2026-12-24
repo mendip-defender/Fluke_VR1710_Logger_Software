@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+# Recordings can identify a site, so keep them out of a public repository
+*.fpq
+*.fpq.gz
+*.db
+*.db-wal
+*.db-shm

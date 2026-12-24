@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="urn:vrlogger:recording:1"
+           targetNamespace="urn:vrlogger:recording:1" elementFormDefault="qualified">
+  <xs:simpleType name="floats"><xs:list itemType="xs:float"/></xs:simpleType>
+
+  <xs:complexType name="table">
+    <xs:sequence>
+      <xs:element name="r" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType><xs:simpleContent>
+          <xs:extension base="floats"><xs:attribute name="t" type="xs:dateTime" use="required"/></xs:extension>
+        </xs:simpleContent></xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="columns" type="xs:string" use="required"/>
+  </xs:complexType>
+
+  <xs:element name="recording">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="instrument">
+          <xs:complexType>
+            <xs:attribute name="model" type="xs:string"/>
+            <xs:attribute name="serial" type="xs:string"/>
+            <xs:attribute name="firmware" type="xs:string"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="settings">
+          <xs:complexType>
+            <xs:attribute name="nominal-voltage" type="xs:float"/>
+            <xs:attribute name="nominal-frequency" type="xs:float"/>
+            <xs:attribute name="dip-threshold" type="xs:float"/>
+            <xs:attribute name="swell-threshold" type="xs:float"/>
+            <xs:attribute name="transient-threshold" type="xs:float"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="site" type="xs:string" minOccurs="0"/>
+        <xs:element name="client" type="xs:string" minOccurs="0"/>
+        <xs:element name="notes" type="xs:string" minOccurs="0"/>
+        <xs:element name="trend" type="table"/>
+        <xs:element name="quality" type="table"/>
+        <xs:element name="events">
+          <xs:complexType><xs:sequence>
+            <xs:element name="event" minOccurs="0" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="waveform" minOccurs="0">
+                    <xs:complexType><xs:simpleContent>
+                      <xs:extension base="floats"><xs:attribute name="step-us" type="xs:double"/></xs:extension>
+                    </xs:simpleContent></xs:complexType>
+                  </xs:element>
+                </xs:sequence>
+                <xs:attribute name="kind" use="required">
+                  <xs:simpleType><xs:restriction base="xs:string">
+                    <xs:enumeration value="dip"/><xs:enumeration value="swell"/>
+                    <xs:enumeration value="interruption"/><xs:enumeration value="transient"/>
+                    <xs:enumeration value="gap"/>
+                  </xs:restriction></xs:simpleType>
+                </xs:attribute>
+                <xs:attribute name="start" type="xs:dateTime" use="required"/>
+                <xs:attribute name="duration-ms" type="xs:nonNegativeInteger"/>
+                <xs:attribute name="value" type="xs:float"/>
+                <xs:attribute name="channel" type="xs:string"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence></xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="start" type="xs:dateTime" use="required"/>
+      <xs:attribute name="end" type="xs:dateTime" use="required"/>
+      <xs:attribute name="interval-ms" type="xs:nonNegativeInteger" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
