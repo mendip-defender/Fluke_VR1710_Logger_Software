@@ -1,6 +1,8 @@
 """Pack a built program for release.
 
-    python packaging/release.py     fills dist/release and dist/release-sources, after licences.py --sources dist/sources
+    python packaging/release.py
+
+Run it after `licences.py --sources dist/sources`. It fills dist/release and dist/release-sources.
 
 The .tar.gz keeps the links between Linux libraries and the permission to run the programs, which a .zip would lose.
 """
