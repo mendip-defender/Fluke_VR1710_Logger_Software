@@ -44,6 +44,7 @@ vrlogger report --month 2026-06            make the monthly report
 vrlogger logger status                     read the logger's settings
 vrlogger logger download                   copy its memory into the database (nothing is erased)
 vrlogger logger thresholds --swell 253     change what counts as an event
+vrlogger logger calibration                read the calibration factors (needs its mains switched off and on)
 vrlogger logger erase                      empty its memory (asks first)
 
 vrlogger monitor                           automatic downloads, alerts and reports, until stopped

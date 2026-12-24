@@ -191,6 +191,21 @@ def cmd_logger(args, cfg) -> int:
                 print(f"{got.new_samples} new readings, {got.new_events} new events")
         for w in warnings:
             print(f"Note: {w}")
+    elif args.action == "calibration":
+        cfg.monitor.port = port
+        with Database(cfg.database_path) as db:
+            if not args.history:
+                print("This downloads the logger's data, then listens while you switch the logger's mains off and on.")
+                print("The logger records that as a loss of power. Its calibration is only read, never changed.")
+                _, warnings = monitor.read_calibration(db, cfg, _progress)
+                for w in warnings:
+                    print(f"Note: {w}")
+            found = db.calibrations()
+        for row in found if args.history else found[:1]:
+            print(f"{row['serial']}, read {datetime.fromtimestamp(row['read_at']):%d/%m/%Y %H:%M}")
+            print(*(f"  {line}" for line in row["text"].splitlines()), sep="\n")
+        if not found:
+            print("No calibration factors have been read yet.")
     elif args.action == "erase":
         print("This deletes everything in the logger's memory and cannot be undone.")
         if not args.yes and input("Type ERASE to go on: ") != "ERASE":
@@ -320,12 +335,13 @@ def parser() -> argparse.ArgumentParser:
     c.add_argument("--output", "-o", type=Path, help=".pdf or .html")
     c.add_argument("--email", action="store_true", help="also email it")
     c = add("logger", cmd_logger, "talk to the logger (this pauses its recording briefly)")
-    c.add_argument("action", choices=("ports", "status", "download", "thresholds", "erase"))
+    c.add_argument("action", choices=("ports", "status", "download", "thresholds", "calibration", "erase"))
     c.add_argument("--port")
     c.add_argument("--output", "-o", type=Path, help="download to this file instead of the database")
     c.add_argument("--dip", type=int, metavar="V")
     c.add_argument("--swell", type=int, metavar="V")
     c.add_argument("--transient", type=float, metavar="V", help="2 to 20, or 0 for off")
+    c.add_argument("--history", action="store_true", help="show the calibration factors already read")
     c.add_argument("--yes", action="store_true", help="erase without asking")
     c = add("monitor", cmd_monitor, "run automatic downloads, alerts and reports until stopped")
     c.add_argument("--once", action="store_true", help="do one round and exit")

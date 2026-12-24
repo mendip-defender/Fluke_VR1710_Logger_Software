@@ -90,6 +90,16 @@ def download(
     return db.store(rec, "USB download", config.monitor.logger_name), status, warnings
 
 
+def read_calibration(
+    db: Database, config: Config, progress: usb.Progress = lambda share, text: None
+) -> tuple[str, list[str]]:
+    """Download first, because the logger has to lose power for this, then keep the text it prints as it starts."""
+    _, _, warnings = download(db, config, progress)
+    text = usb.listen_for_start_up(config.monitor.port, progress=progress)
+    db.store_calibration(config.monitor.logger_name, text)
+    return text, warnings
+
+
 class Monitor:
     def __init__(self, db: Database, config: Config, log: Log = print):
         self.db, self.config, self.log = db, config, log

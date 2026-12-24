@@ -153,6 +153,16 @@ def test_scheduled_download_with_an_outage(db, config, mailbox, monkeypatch):
     assert any("Power was lost (5 min 0 s)" in x["Subject"] for x in mailbox.messages), log
 
 
+def test_reading_calibration_downloads_first(tmp_path, monkeypatch, capsys):
+    logger = _use_fake(monkeypatch, fake.recording(datetime.now() - timedelta(hours=1), 100, 10))
+    monkeypatch.setattr(usb, "listen_for_start_up", lambda port, progress: f"Coefs=1,2 {logger.log.count('V')}")
+    assert cli.main(["config", "set", "database", str(tmp_path / "x.db")]) == 0
+    assert cli.main(["logger", "calibration"]) == 0
+    assert "Coefs=1,2 1" in capsys.readouterr().out
+    assert cli.main(["logger", "calibration", "--history"]) == 0
+    assert "Coefs=1,2 1" in capsys.readouterr().out and logger.log.count("V") == 1
+
+
 def test_unplugging_the_logger_is_reported(db, config, monkeypatch):
     config.monitor.use_usb = True
     m = monitor.Monitor(db, config, lambda text: None)

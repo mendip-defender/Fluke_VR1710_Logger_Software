@@ -48,3 +48,18 @@ project worked at 60 Hz with firmware 1.15. Not yet confirmed on a real logger a
 
 The last ten downloads are kept untouched in the data folder under `raw`, so they can be decoded again if any of this
 needs correcting.
+
+### Calibration factors
+
+No command is known that asks for these. fluke-fpq saw the logger print them as text when its mains power comes on:
+
+```
+Calibracion OK
+Offs=0016275,0016282 Coefs=0009009,0009008 Ruido=0000000,0000000
+Using > 1.13 calibration
+```
+
+`vrlogger logger calibration` downloads the data, then opens the port and listens, sending nothing, while the mains is
+switched off and on. The text is kept word for word, with its date, in the `calibrations` table. Nothing here can write
+calibration. Two things are not known: what the numbers mean ("Ruido" is Spanish for noise), and whether the USB port
+stays open, or comes back soon enough, to catch the text on every computer.

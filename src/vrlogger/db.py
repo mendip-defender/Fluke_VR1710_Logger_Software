@@ -14,7 +14,7 @@ import numpy as np
 from .merge import new_events, new_rows
 from .model import EVENT_KINDS, TREND_COLUMNS, Event, Recording, Table
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 UNNAMED = "VR1710"
 """Where recordings go when the logger does not report a serial number, which older firmware does not."""
 _COLS = ", ".join(TREND_COLUMNS)
@@ -79,6 +79,12 @@ CREATE TABLE outbox (
 );
 CREATE TABLE state (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
+_CALIBRATIONS = """CREATE TABLE calibrations (
+    id INTEGER PRIMARY KEY,
+    logger_id INTEGER NOT NULL REFERENCES loggers(id) ON DELETE CASCADE,
+    read_at INTEGER NOT NULL,
+    text TEXT NOT NULL
+)"""
 
 
 @dataclass
@@ -119,6 +125,8 @@ class Database:
                 for statement in _SCHEMA.split(";"):
                     if statement.strip():
                         self.con.execute(statement)
+            if version < 2:
+                self.con.execute(_CALIBRATIONS)
                 self.con.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
     def close(self) -> None:
@@ -139,6 +147,25 @@ class Database:
             self.con.execute("ROLLBACK")
             raise
         self.con.execute("COMMIT")
+
+    # --- calibration ---------------------------------------------------------------------------------
+
+    def store_calibration(self, logger: str, text: str) -> None:
+        """Keep what the logger printed exactly as it came, because its meaning is not known yet."""
+        serial = logger or UNNAMED
+        with self.transaction():
+            self.con.execute("INSERT OR IGNORE INTO loggers (serial, model) VALUES (?, 'VR1710')", (serial,))
+            self.con.execute(
+                "INSERT INTO calibrations (logger_id, read_at, text) SELECT id, ?, ? FROM loggers WHERE serial = ?",
+                (int(time.time()), text, serial),
+            )
+
+    def calibrations(self) -> list[sqlite3.Row]:
+        """Every one read, newest first."""
+        return self.con.execute(
+            "SELECT serial, read_at, text FROM calibrations JOIN loggers ON loggers.id = logger_id "
+            "ORDER BY read_at DESC, calibrations.id DESC"
+        ).fetchall()
 
     # --- writing -------------------------------------------------------------------------------------
 

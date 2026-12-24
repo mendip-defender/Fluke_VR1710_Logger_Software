@@ -117,20 +117,7 @@ class Link:
 @contextmanager
 def connect(port: str = "") -> Iterator[Link]:
     """Open the logger, and always set it recording again afterwards."""
-    if not port:
-        ports = find_ports()
-        if not ports:
-            raise LoggerError("No VR1710 was found. Check the USB cable, and that its driver is installed.")
-        if len(ports) > 1:
-            raise LoggerError(f"More than one logger is connected ({', '.join(ports)}). Choose a port in the settings.")
-        port = ports[0]
-    try:
-        handle = serial.Serial(port, BAUD, timeout=1, write_timeout=5)
-    except (serial.SerialException, OSError) as error:
-        raise LoggerError(
-            f"Could not open {port}: {error}. Close Power Log Classic if it is running. On Linux, check that you "
-            "have permission to use the port."
-        ) from error
+    handle = _open(port)
     link = Link(handle)
     try:
         link.wake()
@@ -142,6 +129,23 @@ def connect(port: str = "") -> Iterator[Link]:
         raise LoggerError(f"The connection to the logger was lost: {error}") from error
     finally:
         handle.close()
+
+
+def _open(port: str) -> serial.Serial:
+    if not port:
+        ports = find_ports()
+        if not ports:
+            raise LoggerError("No VR1710 was found. Check the USB cable, and that its driver is installed.")
+        if len(ports) > 1:
+            raise LoggerError(f"More than one logger is connected ({', '.join(ports)}). Choose a port in the settings.")
+        port = ports[0]
+    try:
+        return serial.Serial(port, BAUD, timeout=1, write_timeout=5, exclusive=True)
+    except (serial.SerialException, OSError) as error:
+        raise LoggerError(
+            f"Could not open {port}: {error}. Close Power Log Classic if it is running. On Linux, check that you "
+            "have permission to use the port."
+        ) from error
 
 
 def read_status(link: Link) -> Status:
@@ -223,6 +227,62 @@ def download(link: Link, progress: Progress = lambda share, text: None) -> Downl
         link.port.flush()
     progress(1.0, "Downloaded")
     return Download(bytes(data), stopped_at, status)
+
+
+def listen_for_start_up(port: str = "", seconds: float = 300, progress: Progress = lambda share, text: None) -> str:
+    """Wait for the text the logger prints when mains power returns, which includes its calibration factors.
+
+    No command is known that asks for them. This only listens and never sends anything, so it cannot change them.
+    """
+    handle = _open(port)  # report a wrong port or missing permission now, not after the wait
+    heard = bytearray()
+    began = time.monotonic()
+    last_byte = began
+    try:
+        while (now := time.monotonic()) < began + seconds:
+            progress((now - began) / seconds, "Now switch the logger's mains off, wait ten seconds, and switch it on")
+            try:
+                if handle is None:
+                    handle = _open(port)
+                chunk = handle.read(max(1, handle.in_waiting))
+            except (serial.SerialException, OSError, LoggerError):
+                # The port can vanish while the logger has no power, so keep looking for it
+                if handle is not None:
+                    handle.close()
+                    handle = None
+                time.sleep(0.05)
+                continue
+            if chunk:
+                heard += chunk
+                last_byte = now
+            text = start_up_text(bytes(heard))
+            # The logger sends dots for ever afterwards, so silence alone does not mark the end
+            if re.search(r"Using[^\n]*calibration", text) or ("Coefs=" in text and now - last_byte > 3):
+                return text
+    finally:
+        if handle is not None:
+            handle.close()
+    text = start_up_text(bytes(heard))
+    if "Coefs=" in text or "Offs=" in text:
+        return text
+    raise LoggerError(
+        "The logger did not send its calibration factors. "
+        + (f"It sent this instead: {text!r}" if text else "Nothing was heard from it.")
+    )
+
+
+def start_up_text(data: bytes) -> str:
+    """The readable lines, without the dots the logger sends while idle."""
+    lines = re.split(r"[\r\n]+", re.sub(rb"[^\r\n -~]", b"", data).decode("ascii"))
+    return "\n".join(line.strip().lstrip(". ") for line in lines if line.strip(" ."))
+
+
+def calibration_factors(text: str) -> dict[str, list[int]]:
+    """The numbers after Offs, Coefs and Ruido (Spanish for noise). What they mean is not known."""
+    return {
+        name: [int(v) for v in values.split(",")]
+        for name, values in re.findall(r"\b(Offs|Coefs|Ruido)=([-+]?\d+(?:,[-+]?\d+)*)", text)
+    }
 
 
 def erase(link: Link) -> None:

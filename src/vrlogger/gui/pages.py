@@ -462,6 +462,16 @@ class LoggerPage(Page):
         form.addRow(self.apply)
         self.column.addWidget(limits)
 
+        calibration = QGroupBox("Calibration factors")
+        inner = QVBoxLayout(calibration)
+        self.factors = label("", wrap=True)
+        inner.addWidget(self.factors)
+        self.calibrate = button("Read calibration factors…", self.read_calibration)
+        self.calibrate.setMaximumWidth(240)
+        inner.addWidget(self.calibrate)
+        self.column.addWidget(calibration)
+        self._show_calibration()
+
         erase = QGroupBox("Erase the logger")
         inner = QVBoxLayout(erase)
         inner.addWidget(label("Deletes everything in the logger's memory. Download first: this cannot be undone.",
@@ -482,7 +492,7 @@ class LoggerPage(Page):
         chosen = self.session.config.monitor.port
         found = bool(chosen or ports)
         self.connection.setText(f"Logger connected on {chosen or ports[0]}" if found else "No logger connected")
-        for b in (self.fetch, self.read, self.erase_button):
+        for b in (self.fetch, self.read, self.calibrate, self.erase_button):
             b.setEnabled(found and not self.busy)
         self.apply.setEnabled(found and not self.busy and self.known is not None)
         try:
@@ -564,6 +574,40 @@ class LoggerPage(Page):
             self._show_status(status)
             text = f"{stored.new_samples} new readings and {stored.new_events} new events saved. " if stored else ""
             self.status.setText(text + " ".join(warnings) + "\n" + self.status.text())
+            self.session.library_changed.emit()
+
+        self._start(work, done)
+
+    def _show_calibration(self) -> None:
+        with self.session.database() as db:
+            found = db.calibrations()
+        if not found:
+            self.factors.setText("Not read yet.")
+            return
+        lines = [f"{found[0]['serial']}, read {datetime.fromtimestamp(found[0]['read_at']):%d/%m/%Y %H:%M}"]
+        names = {"Offs": "Offsets", "Coefs": "Coefficients", "Ruido": "Noise"}
+        for name, values in usb.calibration_factors(found[0]["text"]).items():
+            lines.append(f"{names[name]}: {', '.join(map(str, values))}")
+        lines.append("These are the logger's own numbers. Fluke does not say what they mean.")
+        self.factors.setText("\n".join(lines))
+
+    def read_calibration(self) -> None:
+        answer = QMessageBox.question(
+            self, "Read calibration factors",
+            "The logger only sends these as it starts up. Its data is downloaded first. Then, when asked, switch the "
+            "logger's mains off for ten seconds and on again, leaving the USB cable in.\n\nThe logger records this as "
+            "a loss of power. Its calibration is only read, never changed.\n\nGo on?",
+        )  # fmt: skip
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+
+        def work(progress):
+            with self.session.database() as db:
+                return monitor.read_calibration(db, self.session.config, progress)
+
+        def done(result) -> None:
+            self.status.setText("Calibration factors saved. " + " ".join(result[1]))
+            self._show_calibration()
             self.session.library_changed.emit()
 
         self._start(work, done)

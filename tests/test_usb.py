@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 
 from vrlogger import usb, wire
+from vrlogger.db import Database
 from vrlogger.model import DIP, GAP, INTERRUPTION, SWELL, TRANSIENT, from_ms, to_ms
 
 START = datetime(2026, 5, 31, 22, 0, 0)  # runs over a month end
@@ -118,3 +119,71 @@ def test_leftovers_after_memory_wrapped_are_dropped():
 def test_no_false_gaps_over_a_long_recording():
     rec, warnings = _decode(fake.recording(START, 20_000, 30), 20_000, 30)
     assert not rec.events and not warnings
+
+
+BOOT = (
+    b"\x00Registro OK\r\nMem=0701622\r\nConfiguracion OK\r\nCalibracion OK\r\n"
+    b"Offs=0016275,0016282 Coefs=0009009,0009008 Ruido=0000000,0000000\r\nUsing > 1.13 calibration\r\n....."
+)
+
+
+class Listener:
+    """A port that only listens: sending anything is an error."""
+
+    def __init__(self, chunks):
+        self.chunks, self.in_waiting = list(chunks), 0
+
+    def read(self, size):
+        chunk = self.chunks.pop(0) if self.chunks else b""
+        if chunk is None:
+            raise usb.serial.SerialException("gone")
+        return chunk
+
+    def close(self):
+        pass
+
+
+def _clock(monkeypatch):
+    now = [0.0]
+
+    def tick():
+        now[0] += 0.5
+        return now[0]
+
+    monkeypatch.setattr(usb.time, "monotonic", tick)
+    monkeypatch.setattr(usb.time, "sleep", lambda s: None)
+
+
+def test_calibration_is_caught_when_the_port_vanishes_with_the_power(monkeypatch):
+    _clock(monkeypatch)
+    ports = [Listener([b"...", None]), OSError("no port"), OSError("no port"), Listener([BOOT[:90], b"", BOOT[90:]])]
+
+    def start(*a, **k):
+        port = ports.pop(0)
+        if isinstance(port, Exception):
+            raise port
+        return port
+
+    monkeypatch.setattr(usb.serial, "Serial", start)
+    text = usb.listen_for_start_up("fake")
+    assert text.splitlines()[0] == "Registro OK" and text.endswith("Using > 1.13 calibration")
+    assert usb.calibration_factors(text) == {"Offs": [16275, 16282], "Coefs": [9009, 9008], "Ruido": [0, 0]}
+
+
+def test_no_calibration_heard(monkeypatch):
+    _clock(monkeypatch)
+    monkeypatch.setattr(usb.serial, "Serial", lambda *a, **k: Listener([b"...."]))
+    with pytest.raises(usb.LoggerError, match="Nothing was heard"):
+        usb.listen_for_start_up("fake", 20)
+
+
+def test_calibration_is_kept_and_old_databases_gain_the_table(tmp_path):
+    path = tmp_path / "old.db"
+    with Database(path) as db:
+        db.con.execute("DROP TABLE calibrations")
+        db.con.execute("PRAGMA user_version = 1")
+    with Database(path) as db:
+        db.store_calibration("", "first")
+        db.store_calibration("", "second")
+    with Database(path) as db:
+        assert [(r["serial"], r["text"]) for r in db.calibrations()] == [("VR1710", "second"), ("VR1710", "first")]
