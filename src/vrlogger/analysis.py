@@ -227,6 +227,8 @@ def _run_checks(a, trend, quality, plt, limits, nominal_v, nominal_hz) -> None:
         ("7th harmonic", "h7", limits.h7_percent),
     ):
         values = quality.get(column)
+        if column not in quality.cols and "thd" in quality.cols:
+            values = quality.get("thd") * 0  # harmonics that were always zero are not stored
         values = values[~np.isnan(values)]
         a.checks.append(_share_check(name, f"95% of values at or below {limit:g}%", values <= limit, 0.95))
 

@@ -1,0 +1,4 @@
+# Fluke VR1710: load the USB serial driver for it and let signed-in users open the port.
+# Install: sudo cp 99-vr1710.rules /etc/udev/rules.d/ && sudo udevadm control --reload
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0f7e", ATTR{idProduct}=="9003", RUN+="/bin/sh -c 'modprobe cp210x && echo 0f7e 9003 > /sys/bus/usb-serial/drivers/cp210x/new_id'"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0f7e", ATTRS{idProduct}=="9003", GROUP="dialout", MODE="0660", TAG+="uaccess"

@@ -231,9 +231,6 @@ class Database:
              rec.swell_v, rec.transient_v, rec.site, rec.client, rec.notes, source, int(time.time())),
         ).lastrowid  # fmt: skip
 
-    def set_site(self, logger_id: int, site: str) -> None:
-        self.con.execute("UPDATE loggers SET site = ? WHERE id = ?", (site, logger_id))
-
     def mark_notified(self, event_ids: list[int]) -> None:
         self.con.executemany("UPDATE events SET notified = 1 WHERE id = ?", [(i,) for i in event_ids])
 
