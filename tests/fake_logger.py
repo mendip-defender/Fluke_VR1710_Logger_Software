@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 import numpy as np
 
-from vrlogger.wire import PAGE_DATA
+from mainslogger.wire import PAGE_DATA
 
 
 def clock(when: datetime) -> int:

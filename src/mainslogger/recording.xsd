@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="urn:vrlogger:recording:1"
-           targetNamespace="urn:vrlogger:recording:1" elementFormDefault="qualified">
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="urn:mains-logger:recording:1"
+           targetNamespace="urn:mains-logger:recording:1" elementFormDefault="qualified">
   <xs:simpleType name="floats"><xs:list itemType="xs:float"/></xs:simpleType>
 
   <xs:complexType name="table">

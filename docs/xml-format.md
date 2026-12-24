@@ -1,10 +1,10 @@
 # XML recording format
 
 One recording per file, extension `.xml`, or `.xml.gz` when compressed. The schema is
-[`src/vrlogger/vrlogger.xsd`](../src/vrlogger/vrlogger.xsd).
+[`src/mainslogger/recording.xsd`](../src/mainslogger/recording.xsd).
 
 ```xml
-<recording xmlns="urn:vrlogger:recording:1" start="2026-06-01T00:00:30" end="2026-06-03T00:00:00" interval-ms="30000">
+<recording xmlns="urn:mains-logger:recording:1" start="2026-06-01T00:00:30" end="2026-06-03T00:00:00" interval-ms="30000">
   <instrument model="FLUKE VR1710" serial="1234567" firmware="1.15"/>
   <settings nominal-voltage="230.0" nominal-frequency="50.0" dip-threshold="207" swell-threshold="253" transient-threshold="20.0"/>
   <site>Workshop</site>

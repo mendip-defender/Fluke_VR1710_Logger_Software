@@ -1,6 +1,6 @@
-# VR1710 Mains Logger
+# Mains Logger
 
-Modern software for the Fluke VR1710 mains voltage logger, replacing Power Log Classic. It has a desktop app and a
+Modern software for the Fluke VR1710 voltage logger, replacing Power Log Classic. It has a desktop app and a
 command line, for Windows and Linux.
 
 - Opens and saves Fluke `.fpq` files, and an open [XML format](docs/xml-format.md). Also exports CSV.
@@ -20,14 +20,14 @@ command line, for Windows and Linux.
 ## Install
 
 **Ready-made programs:** open the latest successful run of
-[Test and build](../../actions/workflows/build.yml), download `vrlogger-Windows` or `vrlogger-Linux` and unpack it.
-Start `vrlogger-gui`. The programs are not signed, so Windows may ask you to confirm.
+[Test and build](../../actions/workflows/build.yml), download `mains-logger-Windows` or `mains-logger-Linux` and unpack it.
+Start `mains-logger-gui`. The programs are not signed, so Windows may ask you to confirm.
 
 **With Python 3.11 or later:**
 
 ```
 pip install ".[gui,keyring]"
-vrlogger-gui
+mains-logger-gui
 ```
 
 Leave out `[gui,keyring]` on a machine that only needs the command line.
@@ -39,23 +39,23 @@ Leave out `[gui,keyring]` on a machine that only needs the command line.
 ## Command line
 
 ```
-vrlogger import *.fpq                      add files to the database
-vrlogger list                              show the recordings
-vrlogger convert old.fpq new.xml           convert between .fpq, .xml, .xml.gz and .csv
-vrlogger events --month 2026-06            list events
-vrlogger report --month 2026-06            make the monthly report
+mains-logger import *.fpq                      add files to the database
+mains-logger list                              show the recordings
+mains-logger convert old.fpq new.xml           convert between .fpq, .xml, .xml.gz and .csv
+mains-logger events --month 2026-06            list events
+mains-logger report --month 2026-06            make the monthly report
 
-vrlogger logger status                     read the logger's settings
-vrlogger logger download                   copy its memory into the database (nothing is erased)
-vrlogger logger thresholds --swell 253     change what counts as an event
-vrlogger logger calibration                read the calibration factors (needs its mains switched off and on)
-vrlogger logger erase                      empty its memory (asks first)
+mains-logger device status                     read the logger's settings
+mains-logger device download                   copy its memory into the database (nothing is erased)
+mains-logger device thresholds --swell 253     change what counts as an event
+mains-logger device calibration                read the calibration factors (needs its mains switched off and on)
+mains-logger device erase                      empty its memory (asks first)
 
-vrlogger monitor                           automatic downloads, alerts and reports, until stopped
-vrlogger service install                   run that automatically from now on
+mains-logger monitor                           automatic downloads, alerts and reports, until stopped
+mains-logger service install                   run that automatically from now on
 ```
 
-`vrlogger COMMAND --help` explains the options.
+`mains-logger COMMAND --help` explains the options.
 
 ## Leaving it running
 
@@ -74,23 +74,23 @@ kept and sent when they are back.
 Fill in Settings > Email in the app, or:
 
 ```
-vrlogger config set email.host smtp.example.com
-vrlogger config set email.username me@example.com
-vrlogger config set email.recipients me@example.com
-vrlogger email password
-vrlogger email test
-vrlogger config set email.enabled true
+mains-logger config set email.host smtp.example.com
+mains-logger config set email.username me@example.com
+mains-logger config set email.recipients me@example.com
+mains-logger email password
+mains-logger email test
+mains-logger config set email.enabled true
 ```
 
 Gmail and Outlook need an app password. The password goes in the system keyring; the
-`VRLOGGER_SMTP_PASSWORD` variable overrides it on machines without one.
+`MAINS_LOGGER_SMTP_PASSWORD` variable overrides it on machines without one.
 
 ## Developing
 
 ```
 pip install -e ".[gui,keyring,dev]"
 pytest
-VRLOGGER_SAMPLES=/folder/with/fpq/files pytest      also checks your own recordings
+MAINS_LOGGER_SAMPLES=/folder/with/fpq/files pytest      also checks your own recordings
 ```
 
 [How it works](docs/how-it-works.md) covers the design and what is still unconfirmed.

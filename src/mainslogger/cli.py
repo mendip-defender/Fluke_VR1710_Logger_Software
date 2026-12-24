@@ -227,7 +227,7 @@ def cmd_logger(args, cfg) -> int:
 def _file_log() -> logging.Logger:
     folder = config.data_dir()
     folder.mkdir(parents=True, exist_ok=True)
-    log = logging.getLogger("vrlogger.monitor")
+    log = logging.getLogger("mainslogger.monitor")
     log.setLevel(logging.INFO)
     handlers = [logging.handlers.RotatingFileHandler(folder / "monitor.log", maxBytes=1_000_000, backupCount=2,
                                                      encoding="utf-8")]  # fmt: skip
@@ -274,7 +274,9 @@ def cmd_config(args, cfg) -> int:
         print(tomli_w.dumps(shown), end="")
     else:
         if not args.name or args.value is None:
-            raise ValueError("Give a setting and a value, for example: vrlogger config set email.host smtp.example.com")
+            raise ValueError(
+                "Give a setting and a value, such as: mains-logger config set email.host smtp.example.com"
+            )
         config.assign(cfg, args.name, args.value)
         print(f"Saved {cfg.save(path)}")
     return 0
@@ -290,7 +292,7 @@ def cmd_email(args, cfg) -> int:
         alerts.send(cfg.email, "Test message", "Email from your mains logger software is working.\n")
         print(f"Sent to {', '.join(cfg.email.recipients)}.")
         if not cfg.email.enabled:
-            print("Alerts are still off. Turn them on with: vrlogger config set email.enabled true")
+            print("Alerts are still off. Turn them on with: mains-logger config set email.enabled true")
     return 0
 
 
@@ -302,7 +304,7 @@ def cmd_gui(args, cfg) -> int:
 
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        "vrlogger",
+        "mains-logger",
         description="Software for the Fluke VR1710 mains voltage logger.",
         epilog=f"{INDEPENDENT} {NO_WARRANTY}",
     )
@@ -338,7 +340,7 @@ def parser() -> argparse.ArgumentParser:
     c.add_argument("--logger")
     c.add_argument("--output", "-o", type=Path, help=".pdf or .html")
     c.add_argument("--email", action="store_true", help="also email it")
-    c = add("logger", cmd_logger, "talk to the logger (this pauses its recording briefly)")
+    c = add("device", cmd_logger, "talk to the logger (this pauses its recording briefly)")
     c.add_argument("action", choices=("ports", "status", "download", "thresholds", "calibration", "erase"))
     c.add_argument("--port")
     c.add_argument("--output", "-o", type=Path, help="download to this file instead of the database")

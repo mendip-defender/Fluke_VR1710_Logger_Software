@@ -5,8 +5,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from vrlogger import files, fpq
-from vrlogger.model import INTERRUPTION, format_ms
+from mainslogger import files, fpq
+from mainslogger.model import INTERRUPTION, format_ms
 
 
 def assert_same(a, b):
@@ -96,10 +96,10 @@ def test_impossible_dates_are_repaired(recording):
     assert len(warnings) >= 2
 
 
-SAMPLES = Path(os.environ.get("VRLOGGER_SAMPLES", "/nonexistent"))
+SAMPLES = Path(os.environ.get("MAINS_LOGGER_SAMPLES", "/nonexistent"))
 
 
-@pytest.mark.skipif(not SAMPLES.is_dir(), reason="set VRLOGGER_SAMPLES to a folder of real .fpq files")
+@pytest.mark.skipif(not SAMPLES.is_dir(), reason="set MAINS_LOGGER_SAMPLES to a folder of real .fpq files")
 def test_real_files(tmp_path):
     for path in SAMPLES.glob("*.fpq"):
         rec = files.read(path)

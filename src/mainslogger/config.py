@@ -10,8 +10,8 @@ from pathlib import Path
 import platformdirs
 import tomli_w
 
-APP = "vrlogger"
-PASSWORD_ENV = "VRLOGGER_SMTP_PASSWORD"
+APP = "mains-logger"
+PASSWORD_ENV = "MAINS_LOGGER_SMTP_PASSWORD"
 
 
 @dataclass
@@ -70,7 +70,7 @@ class Email:
     """starttls, ssl or none"""
     username: str = ""
     password: str = ""
-    """Prefer the system keyring or the VRLOGGER_SMTP_PASSWORD environment variable."""
+    """Prefer the system keyring or the MAINS_LOGGER_SMTP_PASSWORD environment variable."""
     sender: str = ""
     recipients: list[str] = field(default_factory=list)
 
@@ -98,7 +98,7 @@ class Config:
 
     @property
     def database_path(self) -> Path:
-        return Path(self.database).expanduser() if self.database else data_dir() / "vrlogger.db"
+        return Path(self.database).expanduser() if self.database else data_dir() / "mains-logger.db"
 
     @property
     def report_path(self) -> Path:
@@ -120,7 +120,7 @@ def data_dir() -> Path:
 
 
 def default_path() -> Path:
-    if override := os.environ.get("VRLOGGER_CONFIG"):
+    if override := os.environ.get("MAINS_LOGGER_CONFIG"):
         return Path(override)
     return Path(platformdirs.user_config_dir(APP, appauthor=False)) / "config.toml"
 

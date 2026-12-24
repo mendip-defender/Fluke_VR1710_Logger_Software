@@ -9,8 +9,8 @@ pytest.importorskip("PySide6.QtWidgets", exc_type=ImportError)
 from conftest import make  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from vrlogger import config, files  # noqa: E402
-from vrlogger.gui import app, plots, session, theme  # noqa: E402
+from mainslogger import config, files  # noqa: E402
+from mainslogger.gui import app, plots, session, theme  # noqa: E402
 
 
 @pytest.fixture(scope="module")

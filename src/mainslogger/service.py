@@ -7,19 +7,19 @@ import subprocess
 import sys
 from pathlib import Path
 
-NAME = "vrlogger-monitor"
+NAME = "mains-logger-monitor"
 
 
 def _command() -> list[str]:
     if getattr(sys, "frozen", False):  # the packaged program
         folder = Path(sys.executable).parent
         # The windowed program does not leave a console open
-        gui = folder / ("vrlogger-gui.exe" if os.name == "nt" else "vrlogger")
+        gui = folder / ("mains-logger-gui.exe" if os.name == "nt" else "mains-logger")
         return [str(gui if gui.exists() else sys.executable), "monitor"]
     python = Path(sys.executable)
     if os.name == "nt" and (python.parent / "pythonw.exe").exists():
         python = python.parent / "pythonw.exe"
-    return [str(python), "-m", "vrlogger", "monitor"]
+    return [str(python), "-m", "mainslogger", "monitor"]
 
 
 def _unit_path() -> Path:
@@ -42,7 +42,7 @@ def install() -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
     command = " ".join('"' + c.replace("%", "%%").replace('"', '\\"') + '"' for c in _command())
     path.write_text(
-        "[Unit]\nDescription=VR1710 mains logger monitor\nAfter=network-online.target\n\n"
+        "[Unit]\nDescription=Mains Logger monitor\nAfter=network-online.target\n\n"
         f"[Service]\nExecStart={command}\nRestart=on-failure\nRestartSec=60\n\n"
         "[Install]\nWantedBy=default.target\n"
     )

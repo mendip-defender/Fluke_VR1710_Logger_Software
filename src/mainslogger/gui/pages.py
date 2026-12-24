@@ -685,7 +685,7 @@ class SettingsPage(Page):
         self.column.addWidget(self.note)
         about = QGroupBox("About")
         inner = QVBoxLayout(about)
-        inner.addWidget(label(f"VR1710 Mains Logger {__version__}, under the MIT licence.", wrap=True))
+        inner.addWidget(label(f"Mains Logger {__version__}, under the MIT licence.", wrap=True))
         inner.addWidget(label(INDEPENDENT, wrap=True))
         inner.addWidget(label(NO_WARRANTY, wrap=True))
         inner.addWidget(label("It builds on the work of the fluke-fpq project, and uses Qt and PySide6 under the "

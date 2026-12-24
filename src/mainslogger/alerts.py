@@ -124,7 +124,7 @@ def send(email: Email, subject: str, body: str, name: str | None = None, data: b
     message["From"] = email.sender or email.username
     message["To"] = ", ".join(email.recipients)
     message["Date"] = formatdate(localtime=True)
-    message["Message-ID"] = make_msgid(domain="vrlogger.invalid")
+    message["Message-ID"] = make_msgid(domain="mains-logger.invalid")
     message.set_content(body)
     if data is not None:
         subtype = "pdf" if (name or "").endswith(".pdf") else "octet-stream"

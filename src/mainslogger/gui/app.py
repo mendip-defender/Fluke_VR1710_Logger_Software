@@ -39,7 +39,7 @@ class Window(QMainWindow):
     def __init__(self, session: Session):
         super().__init__()
         self.session = session
-        self.setWindowTitle("VR1710 Mains Logger")
+        self.setWindowTitle("Mains Logger")
         self.setAcceptDrops(True)
         self.resize(QSize(1180, 800))
 
@@ -255,7 +255,7 @@ def main(argv: list[str] | None = None) -> int:
 
         return cli_main(argv)
     app = QApplication(sys.argv[:1])
-    app.setApplicationName("VR1710 Mains Logger")
+    app.setApplicationName("Mains Logger")
     theme.apply(app)
     plots.configure()
     path = settings.default_path()
@@ -263,7 +263,7 @@ def main(argv: list[str] | None = None) -> int:
         config = settings.load(path)
         window = Window(Session(config, path))
     except (ValueError, OSError, RuntimeError) as error:
-        QMessageBox.critical(None, "VR1710 Mains Logger", str(error))
+        QMessageBox.critical(None, "Mains Logger", str(error))
         return 1
 
     def restyle() -> None:

@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "vrlogger"
+name = "mains-logger"
 version = "0.1.0"
 description = "Modern software for the Fluke VR1710 mains voltage logger"
 readme = "README.md"
@@ -25,16 +25,16 @@ keyring = ["keyring>=24"]
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [project.scripts]
-vrlogger = "vrlogger.cli:main"
+mains-logger = "mainslogger.cli:main"
 
 [project.gui-scripts]
-vrlogger-gui = "vrlogger.gui.app:main"
+mains-logger-gui = "mainslogger.gui.app:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-vrlogger = ["*.xsd"]
+mainslogger = ["*.xsd"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

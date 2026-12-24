@@ -4,9 +4,9 @@ import fake_logger as fake
 import numpy as np
 import pytest
 
-from vrlogger import usb, wire
-from vrlogger.db import Database
-from vrlogger.model import DIP, GAP, INTERRUPTION, SWELL, TRANSIENT, from_ms, to_ms
+from mainslogger import usb, wire
+from mainslogger.db import Database
+from mainslogger.model import DIP, GAP, INTERRUPTION, SWELL, TRANSIENT, from_ms, to_ms
 
 START = datetime(2026, 5, 31, 22, 0, 0)  # runs over a month end
 

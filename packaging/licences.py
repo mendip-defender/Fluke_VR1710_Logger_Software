@@ -3,7 +3,7 @@
     python packaging/licences.py                 licence texts only
     python packaging/licences.py --sources DIR   also download the source of Qt, PySide6 and any system libraries
 
-Run it after `pyinstaller packaging/vrlogger.spec`. The LGPL asks whoever passes on Qt to offer its source, and Qt's
+Run it after `pyinstaller packaging/mains-logger.spec`. The LGPL asks whoever passes on Qt to offer its source, and Qt's
 own guidance is that a link to Qt's website is not enough, so the build publishes the sources beside the programs.
 """
 
@@ -28,7 +28,7 @@ LICENCE_FILE = re.compile(r"(licen[sc]e|copying|notice|authors)[^/]*$", re.I)
 OWN_TEXT = {"pyserial": ["pyserial.txt"], "pyside6-essentials": [], "shiboken6": []}
 
 INTRO = """\
-VR1710 Mains Logger is under the MIT licence: see LICENSE and NOTICE.
+Mains Logger is under the MIT licence: see LICENSE and NOTICE.
 
 This package uses Qt and Qt for Python (PySide6), version {qt}, under the GNU Lesser General Public License version 3.
 Their copyright belongs to The Qt Company Ltd. and other contributors. The licence is in licenses/LGPL-3.0.txt and
@@ -38,7 +38,7 @@ to debug such changes.
 
 Their source code is the "sources" download published beside this one, at
 https://github.com/mendip-defender/Fluke_VR1710_Logger_Software/actions/workflows/build.yml
-The program can be rebuilt from the same repository with packaging/vrlogger.spec.
+The program can be rebuilt from the same repository with packaging/mains-logger.spec.
 
 Everything else in the package, with its licence texts in the licenses folder:
 
@@ -51,7 +51,7 @@ def distributions(contents: dict) -> dict[str, metadata.Distribution]:
     tops = set(contents["modules"]) | {re.split(r"[/\\.]", dest)[0] for dest, _ in contents["files"]}
     names = {name for top in tops for name in owners.get(top, [])} | {"pyinstaller"}
     found = {re.sub(r"[-_.]+", "-", name).lower(): metadata.distribution(name) for name in names}
-    found.pop("vrlogger", None)
+    found.pop("mains-logger", None)
     return found
 
 
@@ -162,8 +162,8 @@ def fetch_sources(program: Path, folder: Path, packages: dict[str, tuple[str, st
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--program", type=Path, default=ROOT / "dist" / "vrlogger")
-    parser.add_argument("--contents", type=Path, default=ROOT / "build" / "vrlogger" / "contents.json")
+    parser.add_argument("--program", type=Path, default=ROOT / "dist" / "mains-logger")
+    parser.add_argument("--contents", type=Path, default=ROOT / "build" / "mains-logger" / "contents.json")
     parser.add_argument("--sources", type=Path, metavar="DIR")
     args = parser.parse_args()
     contents = json.loads(args.contents.read_text())

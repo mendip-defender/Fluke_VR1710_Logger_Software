@@ -1,5 +1,5 @@
-# PyInstaller: pyinstaller packaging/vrlogger.spec
-# Builds one folder with two programs: vrlogger (command line) and vrlogger-gui (desktop app).
+# PyInstaller: pyinstaller packaging/mains-logger.spec
+# Builds one folder with two programs: mains-logger (command line) and mains-logger-gui (desktop app).
 # Run packaging/licences.py afterwards: a build must not be passed on without what that adds.
 import json
 import re
@@ -11,10 +11,10 @@ from PyInstaller.utils.hooks import collect_submodules
 root = Path(SPECPATH).parent
 launchers = Path(workpath)
 launchers.mkdir(parents=True, exist_ok=True)
-(launchers / "cli_start.py").write_text("from vrlogger.cli import main\nraise SystemExit(main())\n")
-(launchers / "gui_start.py").write_text("from vrlogger.gui.app import main\nraise SystemExit(main())\n")
+(launchers / "cli_start.py").write_text("from mainslogger.cli import main\nraise SystemExit(main())\n")
+(launchers / "gui_start.py").write_text("from mainslogger.gui.app import main\nraise SystemExit(main())\n")
 
-hidden = collect_submodules("keyring.backends") + ["vrlogger.gui.app"]
+hidden = collect_submodules("keyring.backends") + ["mainslogger.gui.app"]
 skip = ["PySide6.QtWebEngineCore", "PySide6.QtQml", "PySide6.QtQuick", "matplotlib", "scipy", "tkinter", "PyQt5", "PyQt6"]
 skip += ["readline", "_gdbm"]  # these link to libraries under the GPL
 
@@ -74,9 +74,9 @@ def program(script, name, console):
     return exe, a
 
 
-cli, cli_parts = program("cli_start.py", "vrlogger", True)
-gui, gui_parts = program("gui_start.py", "vrlogger-gui", False)
-COLLECT(cli, cli_parts.binaries, cli_parts.datas, gui, gui_parts.binaries, gui_parts.datas, name="vrlogger")
+cli, cli_parts = program("cli_start.py", "mains-logger", True)
+gui, gui_parts = program("gui_start.py", "mains-logger-gui", False)
+COLLECT(cli, cli_parts.binaries, cli_parts.datas, gui, gui_parts.binaries, gui_parts.datas, name="mains-logger")
 
 parts = (cli_parts, gui_parts)
 contents = {

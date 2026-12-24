@@ -4,10 +4,10 @@ import numpy as np
 import pytest
 from conftest import START, make
 
-from vrlogger import config, report
-from vrlogger.analysis import FAIL, NO_DATA, OK, analyse, block_means, long_term_flicker, month_range
-from vrlogger.db import Database
-from vrlogger.model import DIP, INTERRUPTION, Event, Table, to_ms
+from mainslogger import config, report
+from mainslogger.analysis import FAIL, NO_DATA, OK, analyse, block_means, long_term_flicker, month_range
+from mainslogger.db import Database
+from mainslogger.model import DIP, INTERRUPTION, Event, Table, to_ms
 
 
 @pytest.fixture

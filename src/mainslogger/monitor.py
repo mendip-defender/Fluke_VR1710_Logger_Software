@@ -213,7 +213,7 @@ class Monitor:
                 self.config.alerts.memory_full,
                 f"The logger's memory is {status.memory_used * 100:.0f}% full",
                 "It stops recording when it is full. Its data is already in your database, so you can erase it with "
-                '"vrlogger logger erase" or from the Logger page.\n',
+                '"mains-logger device erase" or from the Logger page.\n',
             )
         self.db.set_state("memory_warned", "1" if full else "0")
 

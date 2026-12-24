@@ -5,9 +5,9 @@ import fake_logger as fake
 import pytest
 from conftest import make
 
-from vrlogger import alerts, cli, files, monitor, usb
-from vrlogger.config import Config
-from vrlogger.db import Database
+from mainslogger import alerts, cli, files, monitor, usb
+from mainslogger.config import Config
+from mainslogger.db import Database
 
 
 class Mailbox:
@@ -157,9 +157,9 @@ def test_reading_calibration_downloads_first(tmp_path, monkeypatch, capsys):
     logger = _use_fake(monkeypatch, fake.recording(datetime.now() - timedelta(hours=1), 100, 10))
     monkeypatch.setattr(usb, "listen_for_start_up", lambda port, progress: f"Coefs=1,2 {logger.log.count('V')}")
     assert cli.main(["config", "set", "database", str(tmp_path / "x.db")]) == 0
-    assert cli.main(["logger", "calibration"]) == 0
+    assert cli.main(["device", "calibration"]) == 0
     assert "Coefs=1,2 1" in capsys.readouterr().out
-    assert cli.main(["logger", "calibration", "--history"]) == 0
+    assert cli.main(["device", "calibration", "--history"]) == 0
     assert "Coefs=1,2 1" in capsys.readouterr().out and logger.log.count("V") == 1
 
 
@@ -193,4 +193,4 @@ def test_command_line(tmp_path, capsys):
     assert "5 new events" in out and '"kind": "interruption"' in out
     assert (tmp_path / "r.html").exists() and (tmp_path / "b.xml").exists()
     assert run("import", tmp_path / "missing.fpq") == 1
-    assert run("logger", "status") == 1
+    assert run("device", "status") == 1

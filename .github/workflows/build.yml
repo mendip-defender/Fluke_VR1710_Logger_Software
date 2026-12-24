@@ -32,19 +32,19 @@ jobs:
       - run: python -m pip install -e ".[gui,keyring,dev]" "pyinstaller>=6.10"
       - run: ruff check src tests packaging
       - run: python -m pytest -q
-      - run: pyinstaller --noconfirm packaging/vrlogger.spec
+      - run: pyinstaller --noconfirm packaging/mains-logger.spec
       - name: Add licence texts and fetch the libraries' source code
         run: python packaging/licences.py --sources dist/sources
       - name: Try the built programs
         shell: bash
         run: |
-          ./dist/vrlogger/vrlogger --version
-          ./dist/vrlogger/vrlogger list
-          ./dist/vrlogger/vrlogger-gui monitor --once
+          ./dist/mains-logger/mains-logger --version
+          ./dist/mains-logger/mains-logger list
+          ./dist/mains-logger/mains-logger-gui monitor --once
       - uses: actions/upload-artifact@v4
         with:
-          name: vrlogger-${{ runner.os }}
-          path: dist/vrlogger
+          name: mains-logger-${{ runner.os }}
+          path: dist/mains-logger
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from vrlogger.model import DIP, GAP, INTERRUPTION, SWELL, TRANSIENT, Event, Recording, Table, datetime, to_ms
+from mainslogger.model import DIP, GAP, INTERRUPTION, SWELL, TRANSIENT, Event, Recording, Table, datetime, to_ms
 
 START = datetime(2026, 6, 1)
 
@@ -9,13 +9,13 @@ START = datetime(2026, 6, 1)
 @pytest.fixture(autouse=True)
 def private_folders(tmp_path, monkeypatch):
     """Never touch the real settings, data or keyring of whoever runs the tests."""
-    from vrlogger import config
+    from mainslogger import config
 
-    monkeypatch.setenv("VRLOGGER_CONFIG", str(tmp_path / "config.toml"))
-    monkeypatch.setenv("VRLOGGER_SMTP_PASSWORD", "secret")
+    monkeypatch.setenv("MAINS_LOGGER_CONFIG", str(tmp_path / "config.toml"))
+    monkeypatch.setenv("MAINS_LOGGER_SMTP_PASSWORD", "secret")
     monkeypatch.setattr(config, "data_dir", lambda: tmp_path / "data")
     for name in ("monitor", "cli"):
-        module = __import__(f"vrlogger.{name}", fromlist=["x"])
+        module = __import__(f"mainslogger.{name}", fromlist=["x"])
         if hasattr(module, "data_dir"):
             monkeypatch.setattr(module, "data_dir", lambda: tmp_path / "data")
 

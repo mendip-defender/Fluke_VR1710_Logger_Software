@@ -1,4 +1,4 @@
-"""The open XML recording format (see docs/xml-format.md and vrlogger.xsd)."""
+"""The open XML recording format (see docs/xml-format.md and recording.xsd)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import numpy as np
 
 from .model import TREND_COLUMNS, Event, Recording, Table, from_ms, to_ms
 
-NS = "urn:vrlogger:recording:1"
+NS = "urn:mains-logger:recording:1"
 _Q = f"{{{NS}}}"
 
 
