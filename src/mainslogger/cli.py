@@ -274,9 +274,7 @@ def cmd_config(args, cfg) -> int:
         print(tomli_w.dumps(shown), end="")
     else:
         if not args.name or args.value is None:
-            raise ValueError(
-                "Give a setting and a value, such as: mains-logger config set email.host smtp.example.com"
-            )
+            raise ValueError("Give a setting and a value, such as: mains-logger config set email.host smtp.example.com")
         config.assign(cfg, args.name, args.value)
         print(f"Saved {cfg.save(path)}")
     return 0
