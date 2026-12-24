@@ -88,5 +88,23 @@ pytest
 VRLOGGER_SAMPLES=/folder/with/fpq/files pytest      also checks your own recordings
 ```
 
-[How it works](docs/how-it-works.md) covers the design and what is still unconfirmed. See [NOTICE](NOTICE) for credits.
+[How it works](docs/how-it-works.md) covers the design and what is still unconfirmed.
 Recordings are ignored by git because they can identify a site.
+
+## Credits
+
+This software builds on [fluke-fpq](https://github.com/mmiller7/fluke-fpq) by mmiller7 and contributors, who worked out
+and documented the `.fpq` file format and the VR1710's USB protocol. The reader, the writer and the USB download here
+follow that documentation, with changes for 50 Hz mains. fluke-fpq is MIT licensed; its notice is in [NOTICE](NOTICE).
+
+## Licence
+
+[MIT](LICENSE): anyone may use, change and share this software, including commercially, if they keep the copyright
+notice. It comes with no warranty.
+
+The ready-made programs also contain other people's libraries under their own licences, including Qt and PySide6 under
+the LGPL version 3. `THIRD-PARTY.txt` and the `licenses` folder inside each download list them. If you pass a
+ready-made program on, pass on those files and the matching `sources` download too.
+
+This project is not affiliated with or endorsed by Fluke Corporation. "Fluke", "VR1710" and "Power Log" are trademarks
+of their owner.
