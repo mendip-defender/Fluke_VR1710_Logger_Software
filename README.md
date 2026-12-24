@@ -19,9 +19,9 @@ command line, for Windows and Linux.
 
 ## Install
 
-**Ready-made programs:** open the latest successful run of
-[Test and build](../../actions/workflows/build.yml), download `mains-logger-Windows` or `mains-logger-Linux` and unpack it.
-Start `mains-logger-gui`. The programs are not signed, so Windows may ask you to confirm.
+**Ready-made programs:** from the [latest release](../../releases/latest), download the file ending in `windows.zip` or
+`linux.tar.gz`, unpack it and start `mains-logger-gui`. You do not need the `sources` files to use the program. The
+programs are not signed, so Windows may ask you to confirm.
 
 **With Python 3.11 or later:**
 
@@ -93,6 +93,9 @@ pytest
 MAINS_LOGGER_SAMPLES=/folder/with/fpq/files pytest      also checks your own recordings
 ```
 
+**Releasing:** change `__version__` in `src/mainslogger/__init__.py` and add a section for it to
+[CHANGELOG.md](CHANGELOG.md). When that reaches `main` and the tests pass, the release is published by itself.
+
 [How it works](docs/how-it-works.md) covers the design and what is still unconfirmed.
 Recordings are ignored by git because they can identify a site.
 
@@ -109,4 +112,4 @@ notice. It comes with no warranty.
 
 The ready-made programs also contain other people's libraries under their own licences, including Qt and PySide6 under
 the LGPL version 3. `THIRD-PARTY.txt` and the `licenses` folder inside each download list them. If you pass a
-ready-made program on, pass on those files and the matching `sources` download too.
+ready-made program on, pass on those files and the matching `sources` file too.

@@ -19,6 +19,8 @@ import tarfile
 import urllib.request
 from pathlib import Path
 
+from mainslogger import HOMEPAGE
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 QT = "https://download.qt.io/official_releases"
@@ -36,8 +38,8 @@ licenses/GPL-3.0.txt. Qt is unmodified and is kept as separate library files in 
 replace those files with your own build of the same version. You may also change this package and reverse engineer it
 to debug such changes.
 
-Their source code is the "sources" download published beside this one, at
-https://github.com/mendip-defender/Fluke_VR1710_Logger_Software/actions/workflows/build.yml
+Their source code is the "sources" file published beside this one, at
+{home}/releases
 The program can be rebuilt from the same repository with packaging/mains-logger.spec.
 
 Everything else in the package, with its licence texts in the licenses folder:
@@ -107,7 +109,7 @@ def add_licences(program: Path, contents: dict, packages: dict[str, tuple[str, s
         # The Ubuntu texts refer to these for the full wording of the common licences.
         shutil.copytree("/usr/share/common-licenses", out / "system" / "common-licenses")
 
-    intro = INTRO.format(qt=metadata.version("PySide6-Essentials"))
+    intro = INTRO.format(qt=metadata.version("PySide6-Essentials"), home=HOMEPAGE)
     (program / "THIRD-PARTY.txt").write_text(intro + "\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 

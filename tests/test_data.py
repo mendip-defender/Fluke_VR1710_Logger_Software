@@ -1,10 +1,11 @@
 from datetime import datetime
+from pathlib import Path
 
 import numpy as np
 import pytest
 from conftest import START, make
 
-from mainslogger import config, report
+from mainslogger import __version__, config, report
 from mainslogger.analysis import FAIL, NO_DATA, OK, analyse, block_means, long_term_flicker, month_range
 from mainslogger.db import Database
 from mainslogger.model import DIP, INTERRUPTION, Event, Table, to_ms
@@ -130,3 +131,8 @@ def test_settings_round_trip_and_mistakes(tmp_path):
 
 def test_month_names_do_not_depend_on_length():
     assert month_range(2028, 2)[1] == to_ms(datetime(2028, 3, 1))
+
+
+def test_this_version_has_release_notes():
+    changes = (Path(__file__).parent.parent / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert f"\n## {__version__}\n" in changes, "add this version to CHANGELOG.md"

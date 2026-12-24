@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mains-logger"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Modern software for the Fluke VR1710 mains voltage logger"
 readme = "README.md"
 license = "MIT"
@@ -29,6 +29,9 @@ mains-logger = "mainslogger.cli:main"
 
 [project.gui-scripts]
 mains-logger-gui = "mainslogger.gui.app:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "mainslogger.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["src"]

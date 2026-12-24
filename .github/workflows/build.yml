@@ -3,7 +3,6 @@ name: Test and build
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -35,20 +34,56 @@ jobs:
       - run: pyinstaller --noconfirm packaging/mains-logger.spec
       - name: Add licence texts and fetch the libraries' source code
         run: python packaging/licences.py --sources dist/sources
-      - name: Try the built programs
+      - run: python packaging/release.py
+      - name: Unpack the download and try it
         shell: bash
         run: |
-          ./dist/mains-logger/mains-logger --version
-          ./dist/mains-logger/mains-logger list
-          ./dist/mains-logger/mains-logger-gui monitor --once
+          mkdir try
+          python -c "import glob, shutil; shutil.unpack_archive(glob.glob('dist/release/mains-logger-*')[0], 'try')"
+          ./try/mains-logger/mains-logger --version
+          ./try/mains-logger/mains-logger list
+          ./try/mains-logger/mains-logger-gui monitor --once
       - uses: actions/upload-artifact@v4
         with:
           name: mains-logger-${{ runner.os }}
-          path: dist/mains-logger
+          path: dist/release
+          compression-level: 0
+          retention-days: 30
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: sources-${{ runner.os }}
-          path: dist/sources
+          path: dist/release-sources
           compression-level: 0
+          retention-days: 30
           if-no-files-found: error
+
+  # Pull requests go through everything but the last command, so a mistake here shows before merging.
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - name: Publish a release if this version has none
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        run: |
+          version=$(cat files/version.txt)
+          ls -l files
+          test "$(ls files/mains-logger-"$version"-* | wc -l)" = 4
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "Version $version is already released."
+          elif [ "$PUBLISH" = true ]; then
+            gh release create "v$version" files/mains-logger-* --target "$GITHUB_SHA" \
+              --title "Mains Logger $version" --notes-file files/notes.md
+          else
+            echo "Merging this would release version $version with these notes:"
+            cat files/notes.md
+          fi
