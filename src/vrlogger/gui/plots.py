@@ -19,6 +19,11 @@ def configure() -> None:
     pg.setConfigOptions(antialias=True, background=None, foreground=theme.current().muted)
 
 
+def _pen(widget: QWidget, colour: str, width: float, **style) -> QPen:
+    """Chart pens are measured in screen pixels, so widen them on high-resolution screens."""
+    return pg.mkPen(colour, width=width * widget.devicePixelRatioF(), **style)
+
+
 class TrendPlot(QFrame):
     """One quantity over time: the average as a line, lowest to highest as a band behind it."""
 
@@ -114,7 +119,7 @@ class TrendPlot(QFrame):
             return
         t = theme.current()
         self.plot.setBackground(t.surface)
-        self.cursor.setPen(pg.mkPen(t.muted, width=1))
+        self.cursor.setPen(_pen(self, t.muted, width=1))
         low_s, high_s = self.plot.getViewBox().viewRange()[0]
         start, end = int(low_s * 1000), int(high_s * 1000) + 1
         part = self.table.between(start, end)
@@ -124,7 +129,7 @@ class TrendPlot(QFrame):
             if len(x):
                 width = max(1.5, self.plot.width() / BUCKETS + 0.6)
                 xs, ys = np.repeat(x / 1000, 2), np.column_stack((low, high)).ravel()
-                self._add(pg.PlotCurveItem(xs, ys, pen=pg.mkPen(t.band, width=width), connect="pairs"))
+                self._add(pg.PlotCurveItem(xs, ys, pen=_pen(self, t.band, width=width), connect="pairs"))
                 self._line(x, average, t.series[0], (end - start) / BUCKETS)
                 extent += [np.percentile(low, 0.5), np.percentile(high, 99.5)]
         for (column, _), colour in zip(self.lines, t.series, strict=False):
@@ -134,7 +139,7 @@ class TrendPlot(QFrame):
                 self._line(part.t[good], values[good], colour, 660_000)
                 extent += [float(values[good].min()), float(values[good].max())]
         for value in self.limits:
-            pen = pg.mkPen(t.muted, width=1, style=Qt.PenStyle.DashLine)
+            pen = _pen(self, t.muted, width=1, style=Qt.PenStyle.DashLine)
             label = {"position": 0.02, "color": t.muted, "anchors": [(0, 1), (0, 1)]}
             self._add(pg.InfiniteLine(value, angle=0, pen=pen, label=f"{value:g}{self.unit} limit", labelOpts=label))
         self._events(start, end, t)
@@ -148,7 +153,7 @@ class TrendPlot(QFrame):
 
     def _line(self, t: np.ndarray, values: np.ndarray, colour: str, step: float) -> None:
         joined = np.append(np.diff(t) <= max(1.6 * step, 2.5 * self._interval()), False)
-        self._add(pg.PlotCurveItem(t / 1000, values.astype(float), pen=pg.mkPen(colour, width=2),
+        self._add(pg.PlotCurveItem(t / 1000, values.astype(float), pen=_pen(self, colour, width=2),
                                    connect=joined.astype(np.int32)))  # fmt: skip
 
     def _interval(self) -> float:
@@ -158,11 +163,11 @@ class TrendPlot(QFrame):
     def _events(self, start: int, end: int, t: theme.Theme) -> None:
         shown = [e for e in self.events if start <= e.start_ms < end]
         for e in [e for e in shown if e.kind == INTERRUPTION][:300]:
-            self._add(pg.InfiniteLine(e.start_ms / 1000, angle=90, pen=pg.mkPen(t.critical, width=1.5)))
+            self._add(pg.InfiniteLine(e.start_ms / 1000, angle=90, pen=_pen(self, t.critical, width=1.5)))
         points = [e for e in shown if e.kind in (DIP, SWELL) and e.value]
         if points:
             self._add(pg.ScatterPlotItem([e.start_ms / 1000 for e in points], [e.value for e in points], size=9,
-                                         brush=t.series[1], pen=pg.mkPen(t.surface, width=2)))  # fmt: skip
+                                         brush=t.series[1], pen=_pen(self, t.surface, width=2)))  # fmt: skip
 
     def _on_mouse(self, position) -> None:
         inside = self.table is not None and len(self.table) and self.plot.sceneBoundingRect().contains(position)
@@ -213,7 +218,7 @@ class WavePlot(QFrame):
         self.plot.clear()
         self.plot.setBackground(theme.current().surface)
         x = np.arange(len(event.waveform)) * (event.waveform_step_us or 1) / 1000
-        self.plot.plot(x, event.waveform, pen=pg.mkPen(theme.current().series[0], width=2))
+        self.plot.plot(x, event.waveform, pen=_pen(self, theme.current().series[0], width=2))
 
 
 class SceneView(QWidget):
