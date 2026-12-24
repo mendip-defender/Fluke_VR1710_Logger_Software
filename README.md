@@ -10,6 +10,10 @@ command line, for Windows and Linux.
 - Downloads from the logger on a schedule while it stays plugged in.
 - Emails you about power cuts, voltage outside the limits and the monthly report.
 
+> **Independent software.** This project is not made, endorsed or supported by Fluke Corporation. "Fluke", "VR1710" and
+> "Power Log" are trademarks of their owner. The software comes with no warranty. Its readings, reports and alerts are
+> for information only: they are not a certified measurement, and must not be relied on for safety.
+
 > **Status:** reading `.fpq` files is tested on real recordings. **Downloading over USB has only been tested against a
 > simulated logger.** Before the first download, save the logger's data with Power Log Classic.
 
@@ -106,6 +110,3 @@ notice. It comes with no warranty.
 The ready-made programs also contain other people's libraries under their own licences, including Qt and PySide6 under
 the LGPL version 3. `THIRD-PARTY.txt` and the `licenses` folder inside each download list them. If you pass a
 ready-made program on, pass on those files and the matching `sources` download too.
-
-This project is not affiliated with or endorsed by Fluke Corporation. "Fluke", "VR1710" and "Power Log" are trademarks
-of their owner.

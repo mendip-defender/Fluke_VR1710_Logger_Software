@@ -35,7 +35,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .. import alerts, charts, monitor, report, service, usb
+from .. import HOMEPAGE, INDEPENDENT, NO_WARRANTY, __version__, alerts, charts, monitor, report, service, usb
 from .. import config as settings
 from ..analysis import FAIL, OK
 from ..model import DIP, EVENT_LABELS, INTERRUPTION, SWELL, format_duration, format_ms, from_ms
@@ -683,6 +683,17 @@ class SettingsPage(Page):
         save.setMaximumWidth(180)
         self.column.addWidget(save)
         self.column.addWidget(self.note)
+        about = QGroupBox("About")
+        inner = QVBoxLayout(about)
+        inner.addWidget(label(f"VR1710 Mains Logger {__version__}, under the MIT licence.", wrap=True))
+        inner.addWidget(label(INDEPENDENT, wrap=True))
+        inner.addWidget(label(NO_WARRANTY, wrap=True))
+        inner.addWidget(label("It builds on the work of the fluke-fpq project, and uses Qt and PySide6 under the "
+                              "LGPL version 3.", wrap=True))  # fmt: skip
+        site = button("Website and source code", lambda: webbrowser.open(HOMEPAGE))
+        site.setMaximumWidth(240)
+        inner.addWidget(site)
+        self.column.addWidget(about)
         self.column.addStretch(1)
 
     def _current(self, name: str):

@@ -102,6 +102,7 @@ def test_monthly_report(db, recording, tmp_path):
     made = report.monthly(db, logger, 2026, 6, config.Limits())
     page = report.save(made, tmp_path / "r.html").read_text(encoding="utf-8")
     assert "June 2026" in page and "Unit &lt;23&gt;" in page and page.count("<svg") == 5
+    assert "not made, endorsed or supported by Fluke" in page
     assert report.save(made, tmp_path / "r.pdf").read_bytes().startswith(b"%PDF")
 
 

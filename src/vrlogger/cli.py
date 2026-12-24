@@ -14,7 +14,7 @@ from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 
-from . import __version__, alerts, config, files, monitor, report, service, usb
+from . import INDEPENDENT, NO_WARRANTY, __version__, alerts, config, files, monitor, report, service, usb
 from .analysis import previous_month
 from .db import Database
 from .model import EVENT_KINDS, format_duration, format_ms
@@ -301,7 +301,11 @@ def cmd_gui(args, cfg) -> int:
 
 
 def parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser("vrlogger", description="Software for the Fluke VR1710 mains voltage logger.")
+    p = argparse.ArgumentParser(
+        "vrlogger",
+        description="Software for the Fluke VR1710 mains voltage logger.",
+        epilog=f"{INDEPENDENT} {NO_WARRANTY}",
+    )
     p.add_argument("--version", action="version", version=__version__)
     p.add_argument("--config", type=Path, help="use this settings file")
     sub = p.add_subparsers(dest="command", required=True, metavar="command")

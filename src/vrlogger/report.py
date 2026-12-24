@@ -8,7 +8,7 @@ from datetime import datetime
 from html import escape
 from pathlib import Path
 
-from . import charts
+from . import INDEPENDENT, NO_WARRANTY, charts
 from .analysis import FAIL, OK, Analysis, analyse, month_range
 from .config import Limits
 from .db import Database
@@ -73,7 +73,8 @@ class Report:
             "Times are those of the computer the logger was downloaded to.",
             f"The statutory limits used are {self.limits.voltage_low:g} V to {self.limits.voltage_high:g} V. "
             "The other limits follow EN 50160, applied to the whole period rather than week by week.",
-            "This is an indication, not a certified test: the VR1710 is not a Class A instrument.",
+            "The VR1710 is not a Class A instrument, so these results are an indication only.",
+            f"{INDEPENDENT} {NO_WARRANTY}",
         ]
         hidden = len(self.analysis.events) - len(self.shown_events)
         if hidden:
