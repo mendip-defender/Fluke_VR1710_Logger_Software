@@ -134,10 +134,14 @@ class FakeLogger:
     def _byte(self, b):
         self.recording = False
         if self._page is not None:
-            if b == 0x15:
+            if b == 0x18:
+                self.log.append("CANCEL")
+                self._page = None
+                self.recording = True
+            elif b != 0x06:  # the firmware sends the page again after any other byte
                 self.log.append("NAK")
                 self._send_page()
-            elif b == 0x06:
+            else:
                 self._page += 1
                 if self._page < len(self._pages()):
                     self._send_page()

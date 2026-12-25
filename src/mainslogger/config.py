@@ -35,7 +35,7 @@ class Monitor:
     download_every_hours: int = 24
     """Reading the logger stops it recording for up to a few minutes, so do not make this short."""
     port: str = ""
-    """Serial port of the logger, or empty to find it."""
+    """Serial port of the logger, or empty to find it. An emulator's is like socket://127.0.0.1:1710."""
     logger_name: str = ""
     """Stores downloads under this name. Loggers do not report their serial number over USB."""
     mains_hz: int = 50

@@ -1,6 +1,6 @@
 """Software for the Fluke VR1710 mains voltage logger."""
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 HOMEPAGE = "https://github.com/mendip-defender/Fluke_VR1710_Logger_Software"
 INDEPENDENT = (
     "This is independent software. It is not made, endorsed or supported by Fluke Corporation. Fluke, VR1710 and "
