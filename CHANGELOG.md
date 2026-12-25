@@ -1,5 +1,14 @@
 # Changes
 
+## 0.1.1
+
+- A download that keeps failing, or is stopped part-way, is now cancelled properly. The logger was sent a code that made
+  it send the same page again.
+- Can connect to an emulated logger, for testing without a real one.
+
+**Downloading over USB has still not been tested on a real logger.** Save the logger's data with Power Log Classic before
+the first download.
+
 ## 0.1.0
 
 First version.

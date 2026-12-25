@@ -15,6 +15,7 @@ launchers.mkdir(parents=True, exist_ok=True)
 (launchers / "gui_start.py").write_text("from mainslogger.gui.app import main\nraise SystemExit(main())\n")
 
 hidden = collect_submodules("keyring.backends") + ["mainslogger.gui.app"]
+hidden += ["serial.urlhandler.protocol_socket"]  # looked up by name when connecting to an emulator
 skip = ["PySide6.QtWebEngineCore", "PySide6.QtQml", "PySide6.QtQuick", "matplotlib", "scipy", "tkinter", "PyQt5", "PyQt6"]
 skip += ["readline", "_gdbm"]  # these link to libraries under the GPL
 

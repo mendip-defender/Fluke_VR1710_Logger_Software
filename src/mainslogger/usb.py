@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 import time
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 
 import serial
@@ -22,7 +22,8 @@ from .fpq import threshold_to_volts, volts_to_threshold
 USB_ID = (0x0F7E, 0x9003)
 BAUD = 500_000
 MEMORY_UNITS = 1 << 21
-_ACK, _NAK, _END = b"\x06", b"\x15", 0x04
+_ACK, _NAK, _CANCEL, _END = b"\x06", b"\x15", b"\x18", 0x04
+EMULATOR = "socket://"
 
 Progress = Callable[[float, str], None]
 
@@ -48,6 +49,11 @@ class Download:
     data: bytes
     stopped_at: float
     status: Status
+
+
+def is_emulator(port: str) -> bool:
+    """Whether this is the address of an emulated logger, such as socket://127.0.0.1:1710, and not a serial port."""
+    return port.lower().startswith(EMULATOR)
 
 
 def find_ports() -> list[str]:
@@ -139,6 +145,11 @@ def _open(port: str) -> serial.Serial:
         if len(ports) > 1:
             raise LoggerError(f"More than one logger is connected ({', '.join(ports)}). Choose a port in the settings.")
         port = ports[0]
+    if is_emulator(port):
+        try:
+            return serial.serial_for_url(port, BAUD, timeout=1, write_timeout=5)
+        except (serial.SerialException, OSError, ValueError) as error:
+            raise LoggerError(f"Could not reach the emulator at {port}: {error}. Check that it is running.") from error
     try:
         return serial.Serial(port, BAUD, timeout=1, write_timeout=5, exclusive=True)
     except (serial.SerialException, OSError) as error:
@@ -182,11 +193,18 @@ def _read_page(link: Link) -> bytes:
     return bytes(out)
 
 
+def _cancel(link: Link) -> None:
+    """Stop a download part-way. The logger answers any other byte by sending the page again."""
+    link.port.write(_CANCEL)
+    link.port.flush()
+    time.sleep(1.0)
+    link.port.reset_input_buffer()
+
+
 def download(link: Link, progress: Progress = lambda share, text: None) -> Download:
     """Copy the logger's memory. Nothing is erased."""
     progress(0.0, "Reading settings")
     status = read_status(link)
-    data = bytearray()
     link._pause()
     link.port.reset_input_buffer()
     stopped_at = time.time()
@@ -194,22 +212,34 @@ def download(link: Link, progress: Progress = lambda share, text: None) -> Downl
     reply = link.receive(1.5, 0.3)
     size = int.from_bytes(reply[-4:], "little") if len(reply) >= 4 else -1
     if not 0 < size < 1 << 28:
-        link.send(b"C")  # leave download mode
+        link.send(b"C")  # with data in memory, only this gets the logger to where it can be told to cancel
         time.sleep(1.0)
         link.port.reset_input_buffer()
         if size == 0:
             return Download(b"", stopped_at, status)
+        _cancel(link)
         raise LoggerError("The logger did not start the download. Try again; if it repeats, unplug its USB cable.")
 
-    link.send(b"C")
+    try:
+        link.send(b"C")
+        data = _read_pages(link, min(size, MEMORY_UNITS), progress)
+    except BaseException:
+        with suppress(serial.SerialException, OSError):  # the first error is the one to report
+            _cancel(link)
+        raise
+    progress(1.0, "Downloaded")
+    return Download(data, stopped_at, status)
+
+
+def _read_pages(link: Link, expected: int, progress: Progress) -> bytes:
+    data = bytearray()
     tries = 0
-    expected = min(size, MEMORY_UNITS)
     while True:
         page = _read_page(link)
         if page[:1] == bytes([_END]) and len(page) == 1:
             link.port.write(_ACK)
             link.port.flush()
-            break
+            return bytes(data)
         if wire.page_ok(page):
             data += page[3:-2]
             tries = 0
@@ -218,15 +248,10 @@ def download(link: Link, progress: Progress = lambda share, text: None) -> Downl
         else:
             tries += 1
             if tries > 5:
-                link.send(b"C")
-                time.sleep(1.0)
-                link.port.reset_input_buffer()
                 raise LoggerError("The download kept failing its checks. Try another USB port or cable.")
             link.receive(0.5, 0.3)  # let the damaged page finish, then ask for it again
             link.port.write(_NAK)
         link.port.flush()
-    progress(1.0, "Downloaded")
-    return Download(bytes(data), stopped_at, status)
 
 
 def listen_for_start_up(port: str = "", seconds: float = 300, progress: Progress = lambda share, text: None) -> str:

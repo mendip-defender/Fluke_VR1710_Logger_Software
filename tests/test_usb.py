@@ -51,6 +51,35 @@ def test_recording_resumes_after_a_failure(connect):
     assert logger.log[-1] == "E" and logger.recording
 
 
+def test_a_download_that_keeps_failing_is_cancelled(connect, monkeypatch):
+    logger = fake.FakeLogger(fake.recording(START, 1000, 10))
+    monkeypatch.setattr(usb.wire, "page_ok", lambda page: False)
+    with pytest.raises(usb.LoggerError, match="kept failing"), connect(logger) as link:
+        usb.download(link)
+    assert logger.log[-2:] == ["CANCEL", "E"] and logger.recording
+
+
+def test_a_download_stopped_by_an_error_is_cancelled(connect):
+    def progress(share, text):
+        if share > 0:
+            raise RuntimeError
+
+    logger = fake.FakeLogger(fake.recording(START, 1000, 10))
+    with pytest.raises(RuntimeError), connect(logger) as link:
+        usb.download(link, progress)
+    assert logger.log[-2:] == ["CANCEL", "E"] and logger.recording
+
+
+def test_an_unclear_start_is_cancelled(connect, monkeypatch):
+    logger = fake.FakeLogger(fake.recording(START, 1000, 10))
+    heard = usb.Link.receive
+    monkeypatch.setattr(usb.Link, "receive", lambda link, first, quiet=0.1: heard(link, first, quiet)[
+        : 2 if logger._armed else None])  # fmt: skip
+    with pytest.raises(usb.LoggerError, match="did not start"), connect(logger) as link:
+        usb.download(link)
+    assert logger.log[-2:] == ["CANCEL", "E"] and logger.recording
+
+
 def test_thresholds_are_stepped_and_checked(connect):
     logger = fake.FakeLogger(b"")
     with connect(logger) as link:

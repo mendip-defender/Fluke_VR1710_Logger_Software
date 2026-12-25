@@ -58,6 +58,11 @@ class SingleInstance:
         self.file.close()
 
 
+def _store_as(config: Config) -> str:
+    """The name to store downloads under. An emulator's never mix with a real logger's."""
+    return "Emulator" if usb.is_emulator(config.monitor.port) else config.monitor.logger_name
+
+
 def _keep_raw(data: bytes) -> Path:
     """Save the untouched download, so nothing is lost if decoding it ever turns out to be wrong."""
     folder = data_dir() / "raw"
@@ -73,7 +78,7 @@ def fetch(config: Config, progress: usb.Progress = lambda share, text: None) -> 
     """Download from the logger. Nothing is erased, and recording is running again when this returns."""
     with usb.connect(config.monitor.port) as link:
         got = usb.download(link, progress)
-    if got.data:
+    if got.data and not usb.is_emulator(config.monitor.port):  # only the last few are kept
         _keep_raw(got.data)
     rec, warnings = wire.decode(got.data, got.stopped_at, got.status.interval_s, config.monitor.mains_hz)
     s = got.status
@@ -87,7 +92,7 @@ def download(
     rec, status, warnings = fetch(config, progress)
     if not len(rec.trend):
         return None, status, [*warnings, "The logger has no readings yet."]
-    return db.store(rec, "USB download", config.monitor.logger_name), status, warnings
+    return db.store(rec, "USB download", _store_as(config)), status, warnings
 
 
 def read_calibration(
@@ -96,7 +101,7 @@ def read_calibration(
     """Download first, because the logger has to lose power for this, then keep the text it prints as it starts."""
     _, _, warnings = download(db, config, progress)
     text = usb.listen_for_start_up(config.monitor.port, progress=progress)
-    db.store_calibration(config.monitor.logger_name, text)
+    db.store_calibration(_store_as(config), text)
     return text, warnings
 
 

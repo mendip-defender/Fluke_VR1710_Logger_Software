@@ -49,6 +49,21 @@ project worked at 60 Hz with firmware 1.15. Not yet confirmed on a real logger a
 The last ten downloads are kept untouched in the data folder under `raw`, so they can be decoded again if any of this
 needs correcting.
 
+To stop a download part-way, the software sends the byte `18` (hex). The logger answers any byte other than `06` or `18`
+by sending the same page again.
+
+### Testing with an emulated logger
+
+Give a network address in place of a serial port, on the command line or in Settings > Automatic downloads:
+
+```
+mains-logger device status --port socket://127.0.0.1:1710
+mains-logger device download --port socket://127.0.0.1:1710
+```
+
+The emulator must offer the logger's serial line as a plain TCP connection. Its data is stored under the name "Emulator",
+apart from any real logger's. Automatic downloads and alerts ignore it. No emulator is included with this software.
+
 ### Calibration factors
 
 No command is known that asks for these. fluke-fpq saw the logger print them as text when its mains power comes on:
